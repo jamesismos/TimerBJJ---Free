@@ -1,4 +1,5 @@
 import { useEffect, useRef } from 'react'
+import { Icon } from '../components/icons'
 import { Brand } from '../components/ui'
 import { TEMPLATES, TYPE_LABEL, buildPhases, formatTime, totalSeconds } from '../lib/engine'
 import { useInstall } from '../lib/install'
@@ -7,12 +8,12 @@ import { go } from '../lib/nav'
 import { useSettings, useTimers } from '../lib/storage'
 
 const MENU = [
-  { to: '/timers', icon: '⏱', title: 'Timers' },
-  { to: '/scoreboard', icon: '🥋', title: 'Placar' },
-  { to: '/playlists', icon: '☰', title: 'Playlists' },
-  { to: '/settings', icon: '⚙', title: 'Personalizar' },
-  { to: '/support', icon: '♥', title: 'Apoiar o projeto' },
-]
+  { to: '/timers', icon: 'timer', title: 'Timers' },
+  { to: '/scoreboard', icon: 'placar', title: 'Placar' },
+  { to: '/playlists', icon: 'lista', title: 'Playlists' },
+  { to: '/settings', icon: 'ajustes', title: 'Personalizar' },
+  { to: '/support', icon: 'apoio', title: 'Apoiar o projeto' },
+] as const
 
 export default function Home() {
   const [s] = useSettings()
@@ -33,19 +34,20 @@ export default function Home() {
         <nav className="rail-nav" aria-label="Menu">
           {MENU.map((m) => (
             <button key={m.to} className="rail-item" onClick={() => go(m.to)}>
-              <span aria-hidden>{m.icon}</span>
+              <Icon name={m.icon} />
               {tr(m.title)}
             </button>
           ))}
+          {!installed && (
+            <button className="rail-item" onClick={onInstall}>
+              <Icon name="instalar" />
+              {tr('Instalar')}
+            </button>
+          )}
         </nav>
-        {!installed && (
-          <button className="rail-install" onClick={onInstall}>
-            ⬇ {tr('Instalar')}
-          </button>
-        )}
         <footer className="rail-foot">
           <label className="idioma">
-            <span aria-hidden>🌐</span>
+            <Icon name="idioma" />
             <select value={lang} onChange={(e) => setLang(e.target.value as Lang)} aria-label="Idioma / Language">
               {LANGS.map((l) => (
                 <option key={l.id} value={l.id}>

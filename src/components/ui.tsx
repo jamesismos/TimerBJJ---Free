@@ -31,7 +31,7 @@ export function Page({ title, children, actions, back = true }: { title: string;
       <header className="page-head">
         {back && (
           <button className="btn ghost" onClick={goBack} aria-label={tr('Voltar')}>
-            ← {tr('Voltar')}
+            ← <span className="back-text">{tr('Voltar')}</span>
           </button>
         )}
         <h1>{title}</h1>
