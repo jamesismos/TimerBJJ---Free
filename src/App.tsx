@@ -1,34 +1,73 @@
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useEffect } from 'react'
+import { installRemoteControl, trackNavigation, usePath } from './lib/nav'
+import { DEFAULT_SETTINGS, useSettings } from './lib/storage'
+import Editor from './screens/Editor'
+import Home from './screens/Home'
+import Install from './screens/Install'
+import { PlaylistEditor, PlaylistList } from './screens/Playlists'
+import Run from './screens/Run'
+import Scoreboard from './screens/Scoreboard'
+import Settings from './screens/Settings'
+import Support from './screens/Support'
+import Timers from './screens/Timers'
 
-type Lang = 'pt-BR'|'en'|'es'|'fr'|'ja';
-const copy = {
-'pt-BR':{tag:'CRONÔMETRO DE JIU-JITSU',sub:'Seu treino. Suas regras.',round:'ROUND',rest:'DESCANSO',start:'INICIAR',pause:'PAUSAR',reset:'REINICIAR',settings:'CONFIGURAÇÕES',roundTime:'Tempo do round (min)',restTime:'Intervalo (seg)',rounds:'Quantidade de rounds',sound:'Sinais sonoros',fullscreen:'TELA CHEIA',support:'Apoie o projeto',supportText:'TimerBJJ é gratuito. Sua contribuição ajuda a manter o projeto e desenvolver novos recursos.',pix:'Doação via PIX em breve',footer:'Desenvolvido por',ready:'PRONTO',done:'TREINO CONCLUÍDO',next:'PRÓXIMO',save:'Aplicar configurações'},
-'en':{tag:'BRAZILIAN JIU-JITSU TIMER',sub:'Your training. Your rules.',round:'ROUND',rest:'REST',start:'START',pause:'PAUSE',reset:'RESET',settings:'SETTINGS',roundTime:'Round duration (min)',restTime:'Rest interval (sec)',rounds:'Number of rounds',sound:'Audio cues',fullscreen:'FULL SCREEN',support:'Support the project',supportText:'TimerBJJ is free. Your contribution helps maintain the project and build new features.',pix:'Donation options coming soon',footer:'Developed by',ready:'READY',done:'TRAINING COMPLETE',next:'NEXT',save:'Apply settings'},
-'es':{tag:'TEMPORIZADOR DE JIU-JITSU',sub:'Tu entrenamiento. Tus reglas.',round:'ROUND',rest:'DESCANSO',start:'INICIAR',pause:'PAUSAR',reset:'REINICIAR',settings:'AJUSTES',roundTime:'Duración del round (min)',restTime:'Descanso (seg)',rounds:'Cantidad de rounds',sound:'Señales sonoras',fullscreen:'PANTALLA COMPLETA',support:'Apoya el proyecto',supportText:'TimerBJJ es gratuito. Tu aporte ayuda a mantener el proyecto y crear nuevas funciones.',pix:'Donaciones próximamente',footer:'Desarrollado por',ready:'LISTO',done:'ENTRENAMIENTO COMPLETADO',next:'SIGUIENTE',save:'Aplicar ajustes'},
-'fr':{tag:'MINUTEUR DE JIU-JITSU',sub:'Votre entraînement. Vos règles.',round:'ROUND',rest:'REPOS',start:'DÉMARRER',pause:'PAUSE',reset:'RÉINITIALISER',settings:'PARAMÈTRES',roundTime:'Durée du round (min)',restTime:'Repos (sec)',rounds:'Nombre de rounds',sound:'Signaux sonores',fullscreen:'PLEIN ÉCRAN',support:'Soutenir le projet',supportText:'TimerBJJ est gratuit. Votre contribution aide à maintenir le projet et à créer de nouvelles fonctions.',pix:'Dons bientôt disponibles',footer:'Développé par',ready:'PRÊT',done:'ENTRAÎNEMENT TERMINÉ',next:'SUIVANT',save:'Appliquer'},
-'ja':{tag:'ブラジリアン柔術タイマー',sub:'自分の練習、自分のルール。',round:'ラウンド',rest:'休憩',start:'スタート',pause:'一時停止',reset:'リセット',settings:'設定',roundTime:'ラウンド時間（分）',restTime:'休憩（秒）',rounds:'ラウンド数',sound:'サウンド通知',fullscreen:'全画面表示',support:'プロジェクトを支援',supportText:'TimerBJJは無料です。ご支援は運営と新機能の開発に役立ちます。',pix:'寄付方法は近日公開',footer:'開発者',ready:'準備完了',done:'トレーニング終了',next:'次へ',save:'設定を適用'}
-} as const;
-export default function App(){
- const [lang,setLang]=useState<Lang>(()=>{const v=localStorage.getItem('tbjj-lang');return (['pt-BR','en','es','fr','ja'].includes(v||'')?v:'pt-BR') as Lang});
- const t=copy[lang];
- const [roundMin,setRoundMin]=useState(5),[restSec,setRestSec]=useState(60),[totalRounds,setTotalRounds]=useState(5),[sound,setSound]=useState(true);
- const [phase,setPhase]=useState<'round'|'rest'>('round'),[remaining,setRemaining]=useState(300),[round,setRound]=useState(1),[running,setRunning]=useState(false),[finished,setFinished]=useState(false);
- const [showSettings,setShowSettings]=useState(false);
- const endAt=useRef<number|null>(null);
- const duration=phase==='round'?roundMin*60:restSec;
- const fmt=(n:number)=>`${Math.floor(n/60).toString().padStart(2,'0')}:${(n%60).toString().padStart(2,'0')}`;
- const beep=()=>{if(!sound)return;try{const C=window.AudioContext||(window as any).webkitAudioContext;const c=new C();const o=c.createOscillator();const g=c.createGain();o.connect(g);g.connect(c.destination);o.frequency.value=880;g.gain.value=.12;o.start();o.stop(c.currentTime+.22);o.onended=()=>c.close()}catch{}};
- useEffect(()=>{localStorage.setItem('tbjj-lang',lang);document.documentElement.lang=lang},[lang]);
- useEffect(()=>{if(!running)return;endAt.current=Date.now()+remaining*1000;const id=window.setInterval(()=>{const left=Math.max(0,Math.ceil(((endAt.current||Date.now())-Date.now())/1000));setRemaining(left);if(left===0){setRunning(false);beep();if(phase==='round'&&round<totalRounds){setPhase('rest');setRemaining(restSec)}else if(phase==='rest'){setPhase('round');setRound(r=>r+1);setRemaining(roundMin*60)}else{setFinished(true)}}},150);return()=>clearInterval(id)},[running]);
- const reset=()=>{setRunning(false);setPhase('round');setRound(1);setRemaining(roundMin*60);setFinished(false)};
- const toggle=()=>{if(finished)reset();else setRunning(v=>!v)};
- const apply=()=>{reset();setShowSettings(false)};
- const full=()=>{if(!document.fullscreenElement)document.documentElement.requestFullscreen?.();else document.exitFullscreen?.()};
- const progress=useMemo(()=>Math.max(0,Math.min(100,remaining/Math.max(1,duration)*100)),[remaining,duration]);
- return <main className="shell"><header><a className="brand" href="/" aria-label="TimerBJJ home"><span className="mark">TB</span><span>Timer<span className="accent">BJJ</span><small>FREE TRAINING TIMER</small></span></a><div className="head-actions"><select aria-label="Language" value={lang} onChange={e=>setLang(e.target.value as Lang)}>{[['pt-BR','Português'],['en','English'],['es','Español'],['fr','Français'],['ja','日本語']].map(([v,l])=><option value={v} key={v}>{l}</option>)}</select><button className="icon-btn" onClick={()=>setShowSettings(v=>!v)} title={t.settings}>⚙</button></div></header>
- <section className="hero"><p className="eyebrow">{t.tag}</p><h1>Timer<span className="accent">BJJ</span></h1><p className="subtitle">{t.sub}</p></section>
- <section className="timer-card"><div className="timer-meta"><span className={phase==='round'?'live':'rest'}>{phase==='round'?t.round:t.rest}</span><span>{t.round} {round} / {totalRounds}</span></div><div className="time" aria-live="polite">{finished?'00:00':fmt(remaining)}</div><div className="track"><span style={{width:`${progress}%`}}/></div><p className="status">{finished?t.done:running?'● LIVE':t.ready}</p><div className="controls"><button className="primary" onClick={toggle}>{finished?t.reset:running?t.pause:t.start}</button><button className="secondary" onClick={reset}>{t.reset}</button></div><button className="fullscreen" onClick={full}>⛶ {t.fullscreen}</button></section>
- {showSettings&&<section className="settings"><div className="settings-head"><h2>{t.settings}</h2><button className="text-btn" onClick={()=>setShowSettings(false)}>×</button></div><label>{t.roundTime}<input type="number" min="1" max="30" value={roundMin} onChange={e=>setRoundMin(Math.max(1,Math.min(30,+e.target.value||1)))}/></label><label>{t.restTime}<input type="number" min="0" max="600" value={restSec} onChange={e=>setRestSec(Math.max(0,Math.min(600,+e.target.value||0)))}/></label><label>{t.rounds}<input type="number" min="1" max="30" value={totalRounds} onChange={e=>setTotalRounds(Math.max(1,Math.min(30,+e.target.value||1)))}/></label><label className="check"><input type="checkbox" checked={sound} onChange={e=>setSound(e.target.checked)}/>{t.sound}</label><button className="primary apply" onClick={apply}>{t.save}</button></section>}
- <section className="support"><div className="heart">♥</div><div><h2>{t.support}</h2><p>{t.supportText}</p><button className="donate" onClick={()=>document.getElementById('donation')?.scrollIntoView({behavior:'smooth'})}>{t.support} ↗</button></div></section><section id="donation" className="donation-note"><strong>{t.pix}</strong><p>PIX / International contributions will be enabled when the official donation details are configured.</p></section>
- <footer><span>{t.footer} <a href="https://www.instagram.com/jamesoliveiramg/" target="_blank" rel="noreferrer">@jamesoliveiramg</a></span><span>Independent project · JAMESYSTEM</span></footer></main>
+const pageTitle = document.title
+
+function Router({ path }: { path: string }) {
+  const [, a, b] = path.split('/')
+  switch (a) {
+    case 'timers':
+      return <Timers />
+    case 'edit':
+      return <Editor key={b} id={b ?? 'new'} />
+    case 'run':
+      return <Run key={b} kind="timer" id={b ?? ''} />
+    case 'run-playlist':
+      return <Run key={b} kind="playlist" id={b ?? ''} />
+    case 'tv':
+      return <Run key="tv" kind="tv" id="" />
+    case 'scoreboard':
+      return <Scoreboard />
+    case 'playlists':
+      return <PlaylistList />
+    case 'playlist-edit':
+      return <PlaylistEditor key={b} id={b ?? 'new'} />
+    case 'settings':
+      return <Settings />
+    case 'support':
+      return <Support />
+    case 'install':
+      return <Install />
+    default:
+      return <Home />
+  }
+}
+
+export default function App() {
+  const path = usePath()
+  const [s] = useSettings()
+
+  useEffect(() => {
+    trackNavigation()
+    return installRemoteControl()
+  }, [])
+
+  useEffect(() => {
+    document.documentElement.style.setProperty('--accent', s.accent)
+    document.title = s.academy === DEFAULT_SETTINGS.academy ? pageTitle : `${s.academy} | TimerBJJ`
+  }, [s.accent, s.academy])
+
+  // O texto da página (para quem chega pelo Google) só aparece na tela inicial
+  useEffect(() => {
+    const sobre = document.getElementById('sobre')
+    if (sobre) sobre.hidden = path !== '/'
+    if (path !== '/') window.scrollTo(0, 0)
+  }, [path])
+
+  const bg = s.bgUrl.trim() ? { backgroundImage: `linear-gradient(rgba(0,0,0,.72), rgba(0,0,0,.82)), url("${s.bgUrl.replace(/"/g, '')}")` } : undefined
+  return (
+    <div className="app" style={bg}>
+      <Router path={path} />
+    </div>
+  )
 }

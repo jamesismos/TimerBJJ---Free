@@ -1,3 +1,4 @@
 User-agent: *
 Allow: /
+
 Sitemap: https://timerbjj.vercel.app/sitemap.xml
