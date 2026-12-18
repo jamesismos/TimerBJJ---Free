@@ -1,57 +1,46 @@
-<p align="center"><img src="public/icons/icon-192.png" width="96" alt=""></p>
+<p align="center"><img src="public/icons/icon-192.png" width="96" alt="TimerBJJ icon"></p>
 
 # TimerBJJ
 
-**A free Jiu-Jitsu timer for your academy. Rounds, scoreboard and TV view, with your own name and logo.**
+**A free timer and scoreboard for Brazilian Jiu-Jitsu training.** Designed for phones, computers and academy TVs.
 
-### [Open TimerBJJ](https://timerbjj.vercel.app/en/) · [Abrir em português](https://timerbjj.vercel.app/)
+[Open TimerBJJ (English)](https://timerbjj.vercel.app/en/) · [Abrir em português](https://timerbjj.vercel.app/) · [Report a bug](https://github.com/jamesismos/TimerBJJ---Free/issues)
 
-No sign-up. No ads. Works on phones, computers and TVs with a web browser.
+## Features
 
-## What it does
+- Rounds, open mat, Tabata, circuit, countdown and stopwatch.
+- TV view with large numbers, upcoming phases and sound alerts.
+- Jiu-Jitsu scoreboard: points, advantages, penalties and undo.
+- Class playlists combining warm-up, technique and rolling.
+- Academy customization: name, logo, color, team, coach, background and sound.
+- TV remote navigation and offline use after assets have been cached.
+- Portuguese, English, Spanish, French and Japanese.
 
-- **Rounds, open mat, tabata, circuit, countdown and stopwatch**, ready to use or built by you
-- **TV view** with large numbers, the next phases and sound alerts
-- **Scoreboard** with points, advantages, penalties and undo
-- **Playlists** that run a whole class: warm-up, technique, rolling
-- **Your academy on screen**: name, team, coach, logo, color, background, sound and phrases
-- **TV remote support**: move with the arrows, press OK to select
-- **Works offline** after the first visit on most devices
-- **Five languages**: Portuguese, English, Spanish, French and Japanese
+No sign-up or ads. Timing, playlists and academy preferences stay on your device; there is no account or server-side storage for those settings.
 
-## Support the project
+## Technology and development
 
-TimerBJJ is free and nothing is locked. If it helps your training, please consider a donation of any amount. It keeps the timer online and improving.
-
-### [Donate with Pix or Bitcoin](https://timerbjj.vercel.app/en/#/support)
-
-You can also help by sharing it with your academy and following [@jamesoliveiramg](https://www.instagram.com/jamesoliveiramg/).
-
-## Privacy
-
-Timers, playlists, logo and settings stay on your device. TimerBJJ has no account and sends none of that to a server.
-
-## Found a bug or missing something?
-
-[Open an issue](https://github.com/jamesismos/TimerBJJ---Free/issues) and tell me your device and browser.
-
-## Development
-
-React, TypeScript and Vite.
+React, TypeScript, Vite and Vitest.
 
 ```bash
-npm install
+npm ci
 npm run dev
 npm test
 npm run build
 ```
 
-Translations are in `src/lib/traducoes.json`. The text of each language page is in `scripts/paginas.json`.
+The translations are in `src/lib/traducoes.json`; localized page text is in `scripts/paginas.json`. Tests cover the timer engine, navigation and device utilities.
+
+## Sobre o projeto
+
+TimerBJJ é um temporizador independente para academias e praticantes de jiu-jitsu, com placar, sequências de treino e interface para TV. O uso é gratuito, sem cadastro. O funcionamento offline depende do cache do navegador.
+
+## Feedback and support
+
+Open an [issue](https://github.com/jamesismos/TimerBJJ---Free/issues) with the device, browser and steps to reproduce a problem. Do not include personal information. Optional donations are available in the app's support section.
 
 ## License
 
-Free to use. The source code is public for reference, with all rights reserved by James Oliveira.
+Free to use. The source is public for reference; all rights reserved by James Oliveira. Public visibility does not grant an open-source license.
 
----
-
-Made in Brazil by [@jamesoliveiramg](https://www.instagram.com/jamesoliveiramg/)
+Made in Brazil by James Oliveira.
