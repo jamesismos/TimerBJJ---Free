@@ -35,6 +35,10 @@ The translations are in `src/lib/traducoes.json`; localized page text is in `scr
 
 TimerBJJ é um temporizador independente para academias e praticantes de jiu-jitsu, com placar, sequências de treino e interface para TV. O uso é gratuito, sem cadastro. O funcionamento offline depende do cache do navegador.
 
+## AI-assisted development
+
+This is an independent project led by James Oliveira. AI coding assistants were used to accelerate research, design, implementation, debugging and documentation. Requirements, technical decisions and validation of the resulting work remain part of the human-led development process.
+
 ## Feedback and support
 
 Open an [issue](https://github.com/jamesismos/TimerBJJ---Free/issues) with the device, browser and steps to reproduce a problem. Do not include personal information. Optional donations are available in the app's support section.
